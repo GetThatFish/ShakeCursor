@@ -1,0 +1,6 @@
+PASS 50% scale=1.5 actualWidth=72 saved-and-reloaded
+PASS 100% scale=3.0 actualWidth=144 saved-and-reloaded
+PASS 150% scale=4.5 actualWidth=216 saved-and-reloaded
+PASS 200% scale=6.0 actualWidth=288 saved-and-reloaded
+PASS 300% scale=9.0 actualWidth=432 saved-and-reloaded
+RESULT=PASS

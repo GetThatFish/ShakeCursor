@@ -1,0 +1,10 @@
+PASS hold 267 ms / shrink 520 ms
+PASS Bezier endpoints
+PASS Bezier monotonic no overshoot
+PASS Bezier time-axis inversion at three independent points
+PASS nine reversals do not trigger
+PASS ten reversals trigger
+PASS stationary sample does not renew hold
+PASS fast circle still triggers
+PASS fast circle still triggers
+FAILURES=0

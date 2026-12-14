@@ -1,0 +1,15 @@
+size=128x128 hotspot=48,35 PASS
+size=144x144 hotspot=54,39 PASS
+size=144x144 hotspot=54,39 PASS
+Arrow high-resolution frame: PASS
+IBeam high-resolution frame: PASS
+Crosshair high-resolution frame: PASS
+UpArrow high-resolution frame: PASS
+SizeNWSE high-resolution frame: PASS
+SizeNESW high-resolution frame: PASS
+SizeWE high-resolution frame: PASS
+SizeNS high-resolution frame: PASS
+SizeAll high-resolution frame: PASS
+No high-resolution frame: PASS
+Hand high-resolution frame: PASS
+RESULT=PASS

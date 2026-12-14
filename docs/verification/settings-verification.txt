@@ -1,0 +1,6 @@
+PASS wait 0% = 0 ms, persists after reload
+PASS wait 25% = 67 ms, persists after reload
+PASS wait 50% = 134 ms, persists after reload
+PASS wait 75% = 200 ms, persists after reload
+PASS wait 100% = 267 ms, persists after reload
+RESULT=PASS

@@ -1,0 +1,70 @@
+native smoke; monitors=3 dpi=168
+PASS horizontal
+PASS vertical
+PASS circle CW
+PASS circle CCW
+PASS straight fast negative
+PASS tiny jitter negative
+PASS slow negative
+PASS stationary negative
+PASS capture native standard cursors
+PASS apply native scale 3 in current test session
+cursor 32512: 48x48 hotspot 18,13 -> 144x144 hotspot 54,39
+PASS native size and hotspot scale together
+cursor 32513: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32514: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32515: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32516: 48x48 hotspot 29,13 -> 144x144 hotspot 87,39
+PASS native size and hotspot scale together
+cursor 32642: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32643: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32644: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32645: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32646: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32648: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+cursor 32649: 48x48 hotspot 18,13 -> 144x144 hotspot 54,39
+PASS native size and hotspot scale together
+cursor 32650: 48x48 hotspot 23,23 -> 144x144 hotspot 69,69
+PASS native size and hotspot scale together
+PASS restore API succeeds
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+PASS original native dimensions and hotspot restored
+cursor visible precondition: api=1 flags=1
+key 1 state=0
+key 2 state=0
+key 4 state=0
+key 5 state=0
+key 6 state=0
+PASS animation snapshot
+PASS growth reaches peak
+PASS shrink phase
+PASS animation stops and restores
+PASS launch product
+first process after startup=259
+PASS hidden product window, no main UI
+PASS launch second instance
+PASS second instance exits
+PASS second instance clean exit
+PASS tray recreation path keeps app alive
+PASS normal close exits
+FAILURES=0

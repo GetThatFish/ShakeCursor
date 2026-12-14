@@ -1,0 +1,11 @@
+/build/
+/.vs/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.bgra
+*.zip
+.DS_Store
+Thumbs.db
