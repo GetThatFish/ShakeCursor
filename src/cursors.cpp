@@ -15,6 +15,15 @@ Cursors::~Cursors() {
   if (imagingToken_) Gdiplus::GdiplusShutdown(imagingToken_);
 }
 
+BOOL Cursors::defaultReloadSystemCursors() {
+  return SystemParametersInfoW(SPI_SETCURSORS, 0, nullptr, 0);
+}
+
+void Cursors::setApiHooks(SetSystemCursorFn setCursorFn, ReloadSystemCursorsFn reloadFn) {
+  setSystemCursor_ = setCursorFn ? setCursorFn : &SetSystemCursor;
+  reloadSystemCursors_ = reloadFn ? reloadFn : &defaultReloadSystemCursors;
+}
+
 void Cursors::clear() {
   for (auto& entry : entries_) {
     if (entry.original) DestroyCursor(entry.original);
@@ -71,10 +80,14 @@ bool Cursors::apply(double scale) {
         CopyImage(e.original, IMAGE_CURSOR, width, height, 0));
     }
     HCURSOR scaled = e.frames[step] ? CopyCursor(e.frames[step]) : nullptr;
-    if (!scaled) { restore(); return false; }
-    // SetSystemCursor takes ownership; originals remain independent copies.
+    if (!scaled) { if (modified_) restore(); return false; }
+    // SetSystemCursor takes ownership only on success; failure leaves cleanup to us.
+    if (!setSystemCursor_(scaled, e.id)) {
+      DestroyCursor(scaled);
+      if (modified_) restore();
+      return false;
+    }
     modified_ = true;
-    if (!SetSystemCursor(scaled, e.id)) { restore(); return false; }
   }
   step_ = step;
   return true;
@@ -86,15 +99,19 @@ bool Cursors::restore() {
   for (const auto& e : entries_) {
     if (!e.original) continue;
     HCURSOR copy = CopyCursor(e.original);
-    if (!copy || !SetSystemCursor(copy, e.id)) ok = false;
+    if (!copy) { ok = false; continue; }
+    if (!setSystemCursor_(copy, e.id)) {
+      DestroyCursor(copy);
+      ok = false;
+    }
   }
-  if (!ok) ok = SystemParametersInfoW(SPI_SETCURSORS, 0, nullptr, 0) != FALSE;
+  if (!ok) ok = reloadSystemCursors_() != FALSE;
   if (ok) { modified_ = false; step_ = 0; }
   return ok;
 }
 
 void Cursors::settingsChanged() {
   // Discard old snapshots when the user changes the scheme during an animation.
-  if (modified_) modified_ = !SystemParametersInfoW(SPI_SETCURSORS, 0, nullptr, 0);
+  if (modified_) modified_ = !reloadSystemCursors_();
   if (!modified_) clear();
 }

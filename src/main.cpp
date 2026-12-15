@@ -16,6 +16,10 @@ constexpr UINT SizeCommand = 300;
 constexpr unsigned SizeOptions[] = {50, 100, 150, 200, 300};
 constexpr UINT_PTR Timer = 1;
 
+constexpr bool isKeyDownState(SHORT state) {
+  return (static_cast<unsigned short>(state) & 0x8000u) != 0;
+}
+
 struct App {
   HWND window = nullptr;
   HICON icon = nullptr;
@@ -95,16 +99,17 @@ struct App {
   bool tick() {
     bool button = false;
     for (int key : {VK_LBUTTON, VK_RBUTTON, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2})
-      button |= (GetAsyncKeyState(key) & 0x8001) != 0;
+      button |= isKeyDownState(GetAsyncKeyState(key));
     CURSORINFO info{}; info.cbSize = sizeof(info);
     POINT point{};
     if (button || menuOpen || !GetCursorInfo(&info) ||
         !(info.flags & CURSOR_SHOWING) || !GetCursorPos(&point)) return reset();
+    if (!active && cursors.hasPendingRestore() && !cursors.restore()) return false;
     const auto now = GetTickCount64();
     const unsigned hold = settings.holdMs();
     if (gesture.sample(point.x, point.y, now)) {
       if (!active) {
-        if (!cursors.capture()) return false;
+        if (!cursors.capture()) { reset(); return false; }
         active = true; started = now; startScale = 1;
       } else if (shrinking) {
         started = now; startScale = scale;
@@ -123,7 +128,8 @@ struct App {
       const double inverse = 1 - t;
       scale = startScale + (settings.maxScale() - startScale) * (1 - inverse * inverse * inverse);
     }
-    return cursors.apply(scale);
+    if (!cursors.apply(scale)) { reset(); return false; }
+    return true;
   }
 };
 
@@ -141,11 +147,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
   }
   switch (message) {
     case WM_TIMER:
-      if (wp == Timer && !app->tick()) {
-        KillTimer(hwnd, Timer); app->reset();
-        MessageBoxW(hwnd, L"无法缩放或恢复系统光标，程序将退出。", L"ShakeCursor", MB_OK | MB_ICONERROR);
-        DestroyWindow(hwnd);
-      }
+      if (wp == Timer) app->tick();
       return 0;
     case WM_INPUT: {
       RAWINPUT input{}; UINT bytes = sizeof(input);
@@ -161,7 +163,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
       if (LOWORD(lp) == WM_CONTEXTMENU) app->menu();
       return 0;
     case WM_SETTINGCHANGE:
-      app->gesture.reset(); app->active = false; app->scale = 1;
+      app->gesture.reset(); app->active = false; app->shrinking = false; app->scale = 1;
       app->cursors.settingsChanged();
       return 0;
     case WM_DISPLAYCHANGE: app->reset(); return 0;

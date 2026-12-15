@@ -4,6 +4,40 @@
 #include <vector>
 #include <algorithm>
 
+namespace {
+void premultiplyBgra(BYTE* data, size_t byteCount) {
+  for (size_t i = 0; i + 3 < byteCount; i += 4) {
+    const unsigned a = data[i + 3];
+    if (a == 0) {
+      data[i] = 0;
+      data[i + 1] = 0;
+      data[i + 2] = 0;
+    } else if (a < 255) {
+      for (size_t c = 0; c < 3; ++c) {
+        data[i + c] = static_cast<BYTE>((static_cast<unsigned>(data[i + c]) * a + 127u) / 255u);
+      }
+    }
+  }
+}
+
+void unpremultiplyBgra(BYTE* data, size_t byteCount) {
+  for (size_t i = 0; i + 3 < byteCount; i += 4) {
+    const unsigned a = data[i + 3];
+    if (a == 0) {
+      data[i] = 0;
+      data[i + 1] = 0;
+      data[i + 2] = 0;
+    } else if (a < 255) {
+      const unsigned half = a / 2u;
+      for (size_t c = 0; c < 3; ++c) {
+        const unsigned clamped = std::min<unsigned>(data[i + c], a);
+        data[i + c] = static_cast<BYTE>(std::min(255u, (clamped * 255u + half) / a));
+      }
+    }
+  }
+}
+}
+
 HCURSOR loadLargeCursor(const wchar_t* registryName) {
   wchar_t path[32768]{};
   DWORD bytes = sizeof(path);
@@ -31,6 +65,7 @@ HCURSOR loadLargeCursor(const wchar_t* registryName) {
 }
 
 HCURSOR resampleCursor(HCURSOR source, int width, int height, DWORD hotspotX, DWORD hotspotY) {
+  if (!source || width <= 0 || height <= 0) return nullptr;
   ICONINFO info{};
   if (!GetIconInfo(source, &info)) return nullptr;
   BITMAP sourceInfo{};
@@ -56,7 +91,11 @@ HCURSOR resampleCursor(HCURSOR source, int width, int height, DWORD hotspotX, DW
   void* output = nullptr;
   HBITMAP color = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &output, nullptr, 0);
   ReleaseDC(nullptr, dc);
-  if (!color) return nullptr;
+  if (!color || !output) {
+    if (color) DeleteObject(color);
+    return nullptr;
+  }
+  premultiplyBgra(pixels.data(), pixels.size());
   bool rendered = false;
   {
     Gdiplus::Bitmap src(sw, sh, sw * 4, PixelFormat32bppPARGB, pixels.data());
@@ -70,6 +109,9 @@ HCURSOR resampleCursor(HCURSOR source, int width, int height, DWORD hotspotX, DW
     rendered = graphics.DrawImage(&src, Gdiplus::Rect(0, 0, width, height),
       0, 0, sw, sh, Gdiplus::UnitPixel, &attributes) == Gdiplus::Ok;
     graphics.Flush(Gdiplus::FlushIntentionSync);
+  }
+  if (rendered) {
+    unpremultiplyBgra(static_cast<BYTE*>(output), static_cast<size_t>(width) * height * 4);
   }
   const size_t stride = ((width + 15) / 16) * 2;
   std::vector<BYTE> maskBits(stride * height, 0);
